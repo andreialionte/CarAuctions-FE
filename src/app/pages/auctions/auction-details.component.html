@@ -1,0 +1,189 @@
+<div class="min-h-screen w-full bg-gray-50 py-8 px-4">
+  <div class="max-w-6xl mx-auto">
+    <!-- Back Button -->
+    <button (click)="goBack()" class="mb-6 flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Back to Auctions</span>
+    </button>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading()" class="flex justify-center items-center py-20">
+      <mat-spinner diameter="50"></mat-spinner>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error()" class="text-center py-20">
+      <mat-icon class="text-6xl text-red-400 mb-4">error_outline</mat-icon>
+      <p class="text-xl text-gray-600 mb-4">{{ error() }}</p>
+      <button (click)="goBack()" class="px-6 py-3 bg-amber-500 text-white rounded-full font-semibold hover:bg-amber-600 transition-colors">
+        Go Back
+      </button>
+    </div>
+
+    <!-- Auction Details -->
+    <div *ngIf="!isLoading() && !error() && auction()" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Car Images -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+          <div class="aspect-video bg-gray-200">
+            <img
+              [src]="getCarImages(auction()!.car)[0]"
+              [alt]="auction()!.car.make + ' ' + auction()!.car.model"
+              class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Image Gallery -->
+        <div *ngIf="getCarImages(auction()!.car).length > 1" class="grid grid-cols-4 gap-2">
+          <div
+            *ngFor="let image of getCarImages(auction()!.car); let i = index"
+            class="aspect-square bg-gray-200 rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-amber-500 transition-colors">
+            <img
+              [src]="image"
+              [alt]="'Image ' + (i + 1)"
+              class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+
+      <!-- Auction Information -->
+      <div class="space-y-6">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <h1 class="text-4xl font-bold text-gray-900 mb-2">
+                {{ auction()!.car.make }} {{ auction()!.car.model }}
+              </h1>
+              <div class="flex items-center gap-4">                <a [routerLink]="['/sellers', auction()!.car.seller.id, 'auctions']" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-sm font-semibold hover:bg-amber-200">Seller: {{ auction()!.car.seller.firstName }} {{ auction()!.car.seller.lastName }}</a>                <span class="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-sm font-semibold">
+                  <mat-icon class="text-base">calendar_today</mat-icon>
+                  {{ auction()!.car.year }}
+                </span>
+                <span *ngIf="auction()!.car.vin" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm">
+                  <mat-icon class="text-base">fingerprint</mat-icon>
+                  VIN: {{ auction()!.car.vin }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auction Times -->
+          <div class="mb-6">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-green-50 rounded-lg p-4">
+                <div class="text-sm text-green-600 mb-1">Start Time</div>
+                <div class="font-semibold text-green-900">{{ formatDate(auction()!.startTime) }}</div>
+              </div>
+              <div class="bg-red-50 rounded-lg p-4">
+                <div class="text-sm text-red-600 mb-1">End Time</div>
+                <div class="font-semibold text-red-900">{{ formatDate(auction()!.endTime) }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div *ngIf="auction()!.car.description" class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Description</h3>
+            <p class="text-gray-600 leading-relaxed">{{ auction()!.car.description }}</p>
+          </div>
+
+          <!-- Current Highest Bid -->
+          <div *ngIf="highestBid()" class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Current Highest Bid</h3>
+            <div class="bg-blue-50 rounded-lg p-4">
+              <div class="text-2xl font-bold text-blue-900">${{ highestBid()!.amount }}</div>
+              <div class="text-sm text-blue-600">by {{ highestBid()!.bidder.firstName }} {{ highestBid()!.bidder.lastName }}</div>
+              <div class="text-xs text-blue-500">{{ formatDate(highestBid()!.bidTime) }}</div>
+            </div>
+          </div>
+
+          <!-- Place Bid Form -->
+          <form [formGroup]="bidForm" (ngSubmit)="placeBid()" *ngIf="isAuthenticated() && isAuctionActive()">
+            <div class="mb-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Bid Amount ($)</mat-label>
+                <input matInput type="number" formControlName="amount" min="0" step="0.01" required>
+                <mat-error *ngIf="bidForm.get('amount')?.hasError('required')">Bid amount is required</mat-error>
+                <mat-error *ngIf="bidForm.get('amount')?.hasError('min')">Bid amount must be positive</mat-error>
+              </mat-form-field>
+            </div>
+            <button type="submit" [disabled]="bidForm.invalid || isPlacingBid()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-semibold hover:from-amber-600 hover:to-orange-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <mat-icon *ngIf="isPlacingBid()">hourglass_empty</mat-icon>
+              <mat-icon *ngIf="!isPlacingBid()">gavel</mat-icon>
+              {{ isPlacingBid() ? 'Placing Bid...' : 'Place Bid' }}
+            </button>
+          </form>
+
+          <!-- Login Required -->
+          <div *ngIf="!isAuthenticated()" class="text-center py-4">
+            <p class="text-gray-600 mb-4">You need to login to place a bid</p>
+            <button (click)="goToLogin()" class="px-6 py-3 bg-amber-500 text-white rounded-full font-semibold hover:bg-amber-600 transition-colors">
+              Login
+            </button>
+          </div>
+
+          <!-- Auction Ended -->
+          <div *ngIf="!isAuctionActive()" class="text-center py-4">
+            <mat-icon class="text-4xl text-gray-400 mb-2">event_busy</mat-icon>
+            <p class="text-gray-600">This auction has ended</p>
+          </div>
+        </div>
+
+        <!-- Seller Information -->
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Seller Information</h3>
+
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
+              <mat-icon class="text-3xl text-amber-600">person</mat-icon>
+            </div>
+            <div>
+              <h4 class="text-lg font-semibold text-gray-900">{{ getSellerFullName(auction()!.car.seller) }}</h4>
+              <p class="text-gray-600">@{{ auction()!.car.seller.username }}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm text-gray-600">
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-base">email</mat-icon>
+              <span>{{ auction()!.car.seller.email }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-base">verified</mat-icon>
+              <span>{{ auction()!.car.seller.emailConfirmed ? 'Verified Seller' : 'Unverified Seller' }}</span>
+            </div>
+          </div>
+
+          <button class="w-full mt-6 py-3 bg-gray-900 text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+            <mat-icon>contact_mail</mat-icon>
+            Contact Seller
+          </button>
+        </div>
+
+        <!-- Car Specifications -->
+        <div class="bg-white rounded-2xl shadow-lg p-8">
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Specifications</h3>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 rounded-lg p-4">
+              <div class="text-sm text-gray-500 mb-1">Make</div>
+              <div class="font-semibold text-gray-900">{{ auction()!.car.make }}</div>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <div class="text-sm text-gray-500 mb-1">Model</div>
+              <div class="font-semibold text-gray-900">{{ auction()!.car.model }}</div>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <div class="text-sm text-gray-500 mb-1">Year</div>
+              <div class="font-semibold text-gray-900">{{ auction()!.car.year }}</div>
+            </div>
+            <div *ngIf="auction()!.car.vin" class="bg-gray-50 rounded-lg p-4">
+              <div class="text-sm text-gray-500 mb-1">VIN</div>
+              <div class="font-semibold text-gray-900 font-mono text-xs">{{ auction()!.car.vin }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

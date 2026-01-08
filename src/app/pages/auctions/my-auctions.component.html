@@ -1,0 +1,25 @@
+<div class="min-h-screen py-8 px-4 bg-gray-50">
+  <div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold mb-4">My Auctions</h2>
+
+    <div *ngIf="isLoading()" class="py-10 text-center">Loading your auctions...</div>
+    <div *ngIf="error()" class="text-red-500">{{ error() }}</div>
+
+    <div *ngIf="!isLoading() && auctions().length === 0" class="text-gray-600">You have no auctions yet.</div>
+
+    <div *ngIf="auctions().length > 0" class="grid grid-cols-1 gap-4">
+      <div *ngFor="let a of auctions()" class="bg-white rounded-xl shadow p-4">
+        <div class="flex justify-between items-start">
+          <div>
+            <a [routerLink]="['/cars', a.car.id]" class="text-lg font-semibold text-gray-900 hover:text-amber-600">{{ a.car.make }} {{ a.car.model }}</a>
+            <div class="text-sm text-gray-500">Ends: {{ a.endTime | date:'short' }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xl font-bold">—</div>
+            <a [routerLink]="['/auctions', a.id]" class="mt-2 inline-block text-sm text-amber-600 underline">View Auction</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

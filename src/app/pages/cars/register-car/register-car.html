@@ -1,0 +1,60 @@
+<div class="min-h-screen w-full bg-gray-50 py-8 px-4">
+  <div class="max-w-2xl mx-auto">
+    <mat-card class="p-6">
+      <mat-card-header>
+        <mat-card-title class="text-2xl font-bold text-gray-900">Register New Car</mat-card-title>
+        <mat-card-subtitle class="text-gray-600">Add your car details and images</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content class="mt-6">
+        <form [formGroup]="carForm" (ngSubmit)="registerCar()" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Make</mat-label>
+              <input matInput formControlName="make" placeholder="e.g., Toyota">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Model</mat-label>
+              <input matInput formControlName="model" placeholder="e.g., Camry">
+            </mat-form-field>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Year</mat-label>
+              <input matInput type="number" formControlName="year" placeholder="e.g., 2020">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>VIN (Optional)</mat-label>
+              <input matInput formControlName="vin" placeholder="Vehicle Identification Number">
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3" placeholder="Describe your car..."></textarea>
+          </mat-form-field>
+
+          <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">Car Images</label>
+            <input type="file" multiple accept="image/*" (change)="onFileSelected($event)" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            <p class="text-xs text-gray-500">Select multiple images of your car</p>
+          </div>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions class="flex justify-end gap-4 mt-6">
+        <button mat-button (click)="cancel()" [disabled]="isRegistering()">
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" (click)="registerCar()" [disabled]="carForm.invalid || isRegistering() || selectedImages.length === 0">
+          <mat-icon *ngIf="isRegistering()">hourglass_empty</mat-icon>
+          <mat-icon *ngIf="!isRegistering()">add</mat-icon>
+          {{ isRegistering() ? 'Registering...' : 'Register Car' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

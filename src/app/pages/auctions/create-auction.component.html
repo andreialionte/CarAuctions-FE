@@ -1,0 +1,150 @@
+<div class="min-h-screen w-full bg-gray-50 py-8 px-4">
+  <div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+      <button (click)="goBack()" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Auctions</span>
+      </button>
+    </div>
+
+    <mat-card class="p-8">
+      <mat-card-header class="mb-6">
+        <mat-card-title class="text-2xl font-bold text-gray-900">Create New Auction</mat-card-title>
+        <mat-card-subtitle class="text-gray-600">List your car for auction</mat-card-subtitle>
+      </mat-card-header>
+      <div *ngIf="currentUser()" class="px-8 -mt-4 mb-4 text-sm text-gray-600">
+        Logged in as: <strong>{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</strong> (@{{ currentUser()?.username }}) — id: <code class="text-xs">{{ currentUser()?.userId || currentUser()?.sub }}</code>
+      </div>
+
+      <!-- Debug Info -->
+      <div class="px-8 -mt-4 mb-4 text-xs text-gray-500 bg-gray-100 p-2 rounded">
+        Debug: isLoading={{isLoading()}}, error={{error()}}, cars.length={{cars().length}}, currentUser exists={{!!currentUser()}}
+      </div>
+
+      <mat-card-content>
+        <!-- Loading State -->
+        <div *ngIf="isLoading()" class="flex justify-center items-center py-8">
+          <mat-spinner diameter="50"></mat-spinner>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error()" class="text-center py-8">
+          <mat-icon class="text-4xl text-red-400 mb-4">error_outline</mat-icon>
+          <p class="text-red-600 mb-4">{{ error() }}</p>
+          <button (click)="loadUserCars()" class="px-6 py-3 bg-amber-500 text-white rounded-full font-semibold hover:bg-amber-600 transition-colors">
+            Try Again
+          </button>
+        </div>
+
+        <!-- No Cars State -->
+        <div *ngIf="!isLoading() && !error() && cars().length === 0" class="text-center py-8">
+          <mat-icon class="text-4xl text-gray-400 mb-4">directions_car</mat-icon>
+          <p class="text-xl text-gray-600 mb-4">You don't have any cars registered</p>
+          <p class="text-gray-500 mb-6">Register a car first to create an auction</p>
+          <button (click)="goToRegisterCar()" class="px-6 py-3 bg-amber-500 text-white rounded-full font-semibold hover:bg-amber-600 transition-colors">
+            Register Car
+          </button>
+          <div *ngIf="currentUser()" class="mt-4 text-sm text-gray-500">
+            If you expect your cars to appear here, please check <a routerLink="/cars" class="underline">All Cars</a> to verify the seller id matches your account (<code>{{ currentUser()?.userId || currentUser()?.sub }}</code>).
+          </div>
+        </div>
+
+        <!-- Auction Form -->
+        <div *ngIf="!isLoading() && !error() && cars().length > 0" class="mb-4">
+          <p class="text-sm text-gray-600">You have <strong>{{ cars().length }}</strong> registered {{ cars().length === 1 ? 'car' : 'cars' }} available</p>
+        </div>
+        <!-- Debugging helpers: show payload and allow sending a sample request -->
+        <div *ngIf="!isLoading() && !error() && cars().length > 0" class="mb-4">
+          <button (click)="sendSampleAuction()" class="px-4 py-2 bg-gray-200 rounded-md mr-2">Debug: Send sample auction</button>
+          <span class="text-sm text-gray-500">(Use this to reproduce server errors quickly)</span>
+
+          <div *ngIf="lastPayload()" class="mt-3 p-3 bg-gray-50 rounded border text-sm text-gray-700">
+            <div class="font-semibold mb-2">Last payload</div>
+            <pre class="text-xs overflow-auto">{{ lastPayload() | json }}</pre>
+          </div>
+
+          <div *ngIf="lastResponse()" class="mt-3 p-3 bg-green-50 rounded border text-sm text-green-700">
+            <div class="font-semibold mb-2">Last response (success)</div>
+            <pre class="text-xs overflow-auto">{{ lastResponse() | json }}</pre>
+          </div>
+
+          <div *ngIf="lastError()" class="mt-3 p-3 bg-red-50 rounded border text-sm text-red-700">
+            <div class="font-semibold mb-2">Last error (server)</div>
+            <pre class="text-xs overflow-auto">{{ lastError() | json }}</pre>
+          </div>
+        </div>
+        <form *ngIf="!isLoading() && !error() && cars().length > 0" [formGroup]="auctionForm" (ngSubmit)="createAuction()" class="space-y-6">
+          <!-- Car Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-3">Select Car</label>
+            <mat-radio-group formControlName="carId" class="space-y-3">
+              <mat-radio-button *ngFor="let car of cars(); trackBy: trackByCarId" [value]="car.id" [disabled]="car.auction" class="block">
+                <div class="flex items-center gap-3 py-2 px-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                  <img *ngIf="car.images && car.images.length > 0" [src]="car.images[0].url" class="w-12 h-12 object-cover rounded" alt="Car image">
+                  <div class="flex-1 text-left">
+                    <div class="font-medium">{{ car.make }} {{ car.model }} ({{ car.year }})</div>
+                    <div class="text-sm text-gray-600">{{ car.description || 'No description' }}</div>
+                    <div class="text-xs text-gray-500">VIN: {{ car.vin || 'N/A' }}</div>
+                    <div *ngIf="car.auction" class="text-xs text-red-500 font-medium">Already has an auction</div>
+                  </div>
+                </div>
+              </mat-radio-button>
+            </mat-radio-group>
+            <div *ngIf="auctionForm.get('carId')?.hasError('required')" class="text-red-600 text-sm mt-1">Please select a car</div>
+          </div>
+
+          <!-- Start Time -->
+          <div>
+            <label for="startTime" class="block text-sm font-medium text-gray-700 mb-2">Auction Start Time</label>
+            <input
+              type="datetime-local"
+              id="startTime"
+              formControlName="startTime"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            >
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" (click)="setStartTime('now')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200">Now</button>
+              <button type="button" (click)="setStartTime('1hour')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200">In 1 hour</button>
+              <button type="button" (click)="setStartTime('tomorrow')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200">Tomorrow 10:00</button>
+            </div>
+            <div *ngIf="auctionForm.get('startTime')?.hasError('required')" class="text-red-600 text-sm mt-1">Start time is required</div>
+          </div>
+
+          <!-- End Time -->
+          <div>
+            <label for="endTime" class="block text-sm font-medium text-gray-700 mb-2">Auction End Time</label>
+            <input
+              type="datetime-local"
+              id="endTime"
+              formControlName="endTime"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            >
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" (click)="setEndTime('1day')" class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200">1 Day</button>
+              <button type="button" (click)="setEndTime('3days')" class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200">3 Days</button>
+              <button type="button" (click)="setEndTime('1week')" class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200">1 Week</button>
+              <button type="button" (click)="setEndTime('2weeks')" class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200">2 Weeks</button>
+            </div>
+            <div *ngIf="auctionForm.get('endTime')?.hasError('required')" class="text-red-600 text-sm mt-1">End time is required</div>
+            <div *ngIf="auctionForm.hasError('invalidDateRange')" class="text-red-600 text-sm mt-1">End time must be after start time</div>
+            <div *ngIf="auctionForm.hasError('durationTooLong')" class="text-red-600 text-sm mt-1">Auction duration cannot exceed 2 weeks</div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-4">
+            <button
+              type="submit"
+              [disabled]="auctionForm.invalid || isCreating()"
+              class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-semibold hover:from-amber-600 hover:to-orange-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <mat-icon *ngIf="isCreating()">hourglass_empty</mat-icon>
+              <mat-icon *ngIf="!isCreating()">gavel</mat-icon>
+              {{ isCreating() ? 'Creating Auction...' : 'Create Auction' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

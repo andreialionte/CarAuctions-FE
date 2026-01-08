@@ -1,0 +1,28 @@
+<div class="min-h-screen py-8 px-4 bg-gray-50">
+  <div class="max-w-3xl mx-auto">
+    <div *ngIf="isLoading()" class="py-10">Loading...</div>
+    <div *ngIf="error()" class="text-red-500">{{ error() }}</div>
+
+    <div *ngIf="bid()" class="bg-white rounded-xl shadow p-6">
+      <h2 class="text-2xl font-bold mb-2">Bid Details</h2>
+      <div class="mb-4">
+        <div class="text-sm text-gray-500">Amount</div>
+        <div class="text-xl font-bold">${{ bid()!.amount }}</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-sm text-gray-500">Placed at</div>
+        <div>{{ bid()!.bidTime | date:'medium' }}</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-sm text-gray-500">Auction / Car</div>
+        <a [routerLink]="['/cars', bid()!.auction.car.id]" class="text-amber-600 underline">View car</a>
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <a routerLink="/bids" class="px-4 py-2 bg-gray-100 rounded">Back</a>
+      </div>
+    </div>
+  </div>
+</div>

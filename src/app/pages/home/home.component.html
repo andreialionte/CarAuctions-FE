@@ -1,0 +1,175 @@
+<div class="min-h-screen w-full bg-white relative overflow-hidden">
+  <!-- Amber Glow Background -->
+  <div
+    class="absolute inset-0 z-0"
+    [style.background-image]="'radial-gradient(125% 125% at 50% 90%, #ffffff 40%, #f59e0b 100%)'"
+    style="background-size: 100% 100%;">
+  </div>
+
+  <!-- Decorative SVG Lines & Shapes -->
+  <div class="absolute inset-0 z-0 opacity-20">
+    <!-- Wavy Lines Top Left -->
+    <svg class="absolute top-10 left-0 w-96 h-96" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,200 Q100,150 200,200 T400,200" stroke="#f59e0b" stroke-width="3" fill="none" opacity="0.6"/>
+      <path d="M0,220 Q100,170 200,220 T400,220" stroke="#fb923c" stroke-width="2" fill="none" opacity="0.4"/>
+      <path d="M0,240 Q100,190 200,240 T400,240" stroke="#fdba74" stroke-width="2" fill="none" opacity="0.3"/>
+    </svg>
+
+    <!-- Flowing Lines Bottom Right -->
+    <svg class="absolute bottom-0 right-0 w-[600px] h-[500px]" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+      <path d="M600,300 Q450,250 300,300 T0,300" stroke="#f59e0b" stroke-width="4" fill="none" opacity="0.5"/>
+      <path d="M600,350 Q450,300 300,350 T0,350" stroke="#fb923c" stroke-width="3" fill="none" opacity="0.4"/>
+      <path d="M600,400 Q450,350 300,400 T0,400" stroke="#fdba74" stroke-width="2" fill="none" opacity="0.3"/>
+      <circle cx="500" cy="350" r="40" fill="#f59e0b" opacity="0.15"/>
+      <circle cx="450" cy="400" r="25" fill="#fb923c" opacity="0.2"/>
+    </svg>
+
+    <!-- Abstract Circles -->
+    <svg class="absolute top-40 right-20 w-32 h-32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="35" stroke="#f59e0b" stroke-width="2" fill="none" opacity="0.6"/>
+      <circle cx="50" cy="50" r="25" stroke="#fb923c" stroke-width="1.5" fill="none" opacity="0.5"/>
+      <circle cx="50" cy="50" r="15" fill="#fdba74" opacity="0.3"/>
+    </svg>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="relative z-20 flex justify-between items-center p-6">
+    <div class="text-gray-900 text-3xl font-black tracking-tight">
+      CAR<span class="text-amber-600">AUCTION</span>
+    </div>
+    <div class="flex items-center gap-4">
+      @if (isAuthenticated()) {
+        <!-- User is logged in -->
+        <button [matMenuTriggerFor]="userMenu" class="group relative px-6 py-2.5 rounded-full font-semibold text-gray-700 hover:text-gray-900 transition-all overflow-hidden flex items-center gap-2">
+          <span class="absolute inset-0 bg-gray-100 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300"></span>
+          <span class="relative flex items-center gap-2">
+            <mat-icon class="text-xl">account_circle</mat-icon>
+            {{ userDisplayName() }}
+            <mat-icon class="text-lg">arrow_drop_down</mat-icon>
+          </span>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item routerLink="/auctions/create">
+            <mat-icon>add_circle</mat-icon>
+            <span>Create Auction</span>
+          </button>          <button mat-menu-item routerLink="/my-auctions">
+            <mat-icon>view_list</mat-icon>
+            <span>My Auctions</span>
+          </button>          <button mat-menu-item routerLink="/bids">
+            <mat-icon>gavel</mat-icon>
+            <span>My Bids</span>
+          </button>
+          <button mat-menu-item>
+            <mat-icon>settings</mat-icon>
+            <span>Settings</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <!-- User is not logged in -->
+        <a routerLink="/login" class="group relative px-6 py-2.5 rounded-full font-semibold text-gray-700 hover:text-gray-900 transition-all overflow-hidden">
+          <span class="absolute inset-0 bg-gray-100 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300"></span>
+          <span class="relative flex items-center gap-2">
+            <mat-icon class="text-xl">login</mat-icon>
+            Login
+          </span>
+        </a>
+        <a routerLink="/register" class="group relative px-8 py-3 rounded-full font-bold text-white overflow-hidden shadow-lg hover:shadow-2xl transition-all transform hover:scale-105">
+          <span class="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600"></span>
+          <span class="absolute inset-0 bg-gradient-to-r from-amber-600 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+          <span class="relative flex items-center gap-2">
+            <mat-icon class="text-xl">rocket_launch</mat-icon>
+            Get Started
+          </span>
+        </a>
+      }
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="relative z-10 flex flex-col items-center justify-center px-4 pt-20 pb-32">
+    <!-- Main Heading with Decorative Lines -->
+    <div class="text-center mb-16 relative">
+      <h1 class="text-7xl md:text-9xl font-black text-gray-900 mb-6 tracking-tighter relative inline-block">
+        CAR<span class="text-amber-600">AUCTION</span>
+        <!-- Decorative line under text -->
+        <svg class="absolute left-0 right-0 -bottom-6 w-full h-16" viewBox="0 0 800 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <path d="M50,40 Q200,15 400,40 T750,40" stroke="#f59e0b" stroke-width="3" fill="none" opacity="0.4"/>
+          <path d="M50,48 Q200,23 400,48 T750,48" stroke="#fb923c" stroke-width="2" fill="none" opacity="0.3"/>
+          <circle cx="400" cy="40" r="8" fill="#f59e0b" opacity="0.5"/>
+          <circle cx="150" cy="35" r="5" fill="#fb923c" opacity="0.4"/>
+          <circle cx="650" cy="45" r="6" fill="#fdba74" opacity="0.4"/>
+        </svg>
+      </h1>
+      
+      <p class="text-2xl md:text-3xl text-gray-700 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
+        Discover, bid, and own your <span class="text-amber-600 font-semibold">dream car</span> in the ultimate online auction experience
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+        <a routerLink="/cars" class="group relative px-12 py-5 rounded-full font-bold text-lg overflow-hidden shadow-2xl hover:shadow-amber-500/50 transition-all transform hover:scale-105 bg-gradient-to-r from-amber-500 to-orange-600 text-white cursor-pointer">
+          <span class="absolute inset-0 bg-gradient-to-r from-amber-600 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+          <span class="absolute top-0 left-0 w-full h-full">
+            <span class="absolute top-0 left-0 w-8 h-8 bg-white/30 rounded-full blur-xl group-hover:w-16 group-hover:h-16 transition-all duration-500 -translate-x-4 -translate-y-4"></span>
+          </span>
+          <span class="relative flex items-center gap-3">
+            <mat-icon class="text-2xl">gavel</mat-icon>
+            View Auctions
+          </span>
+        </a>
+        <a routerLink="/cars/register" class="group relative px-12 py-5 rounded-full font-bold text-lg overflow-hidden border-3 border-gray-900 text-gray-900 hover:text-white transition-all transform hover:scale-105 shadow-lg hover:shadow-2xl bg-white cursor-pointer">
+          <span class="absolute inset-0 bg-gray-900 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+          <span class="relative flex items-center gap-3">
+            <mat-icon class="text-2xl">add_circle</mat-icon>
+            Sell Your Car
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Feature Cards with Enhanced Design -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full mt-20 relative">
+      <!-- Decorative background element -->
+      <svg class="absolute -top-10 left-1/2 -translate-x-1/2 w-full h-40 -z-10" viewBox="0 0 1200 150" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,75 Q300,40 600,75 T1200,75" stroke="#f59e0b" stroke-width="2" fill="none" opacity="0.2"/>
+        <path d="M0,85 Q300,50 600,85 T1200,85" stroke="#fb923c" stroke-width="1.5" fill="none" opacity="0.15"/>
+      </svg>
+
+      <mat-card class="bg-white/80 backdrop-blur-md border-2 border-amber-200 text-gray-900 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 corner-shape-scoop">
+        <mat-card-content class="p-8 text-center">
+          <div class="bg-amber-100 w-20 h-20 corner-shape-scoop flex items-center justify-center mx-auto mb-6">
+            <mat-icon class="text-5xl text-amber-600">directions_car</mat-icon>
+          </div>
+          <h3 class="text-2xl font-bold mb-3 text-gray-900">Premium Vehicles</h3>
+          <p class="text-gray-600 leading-relaxed">Curated selection of luxury and classic cars from trusted sellers worldwide.</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="bg-white/80 backdrop-blur-md border-2 border-amber-200 text-gray-900 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 corner-shape-scoop">
+        <mat-card-content class="p-8 text-center">
+          <div class="bg-amber-100 w-20 h-20 corner-shape-scoop flex items-center justify-center mx-auto mb-6">
+            <mat-icon class="text-5xl text-amber-600">gavel</mat-icon>
+          </div>
+          <h3 class="text-2xl font-bold mb-3 text-gray-900">Live Bidding</h3>
+          <p class="text-gray-600 leading-relaxed">Real-time bidding with instant updates and secure transaction processing.</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="bg-white/80 backdrop-blur-md border-2 border-amber-200 text-gray-900 shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-2 corner-shape-scoop">
+        <mat-card-content class="p-8 text-center">
+          <div class="bg-amber-100 w-20 h-20 corner-shape-scoop flex items-center justify-center mx-auto mb-6">
+            <mat-icon class="text-5xl text-amber-600">verified</mat-icon>
+          </div>
+          <h3 class="text-2xl font-bold mb-3 text-gray-900">Verified Sellers</h3>
+          <p class="text-gray-600 leading-relaxed">All vehicles are inspected and sellers are verified for your peace of mind.</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Cars Listing Section removed: now on /cars page -->
+</div>
