@@ -1,52 +1,70 @@
-# Fe
+# CarAuctions Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.4.
+This Angular application provides a responsive car auction platform built with Angular, Angular Material, and Tailwind CSS.
 
-## Development server
+## Features
+
+- **Responsive Design**: Fully responsive UI using Tailwind CSS
+- **Car Listings**: Browse and view detailed car information
+- **Auctions**: Create and participate in car auctions
+- **User Authentication**: Login and registration system
+- **Bidding System**: Real-time bidding on auctions
+- **Material Design**: Angular Material components for consistent UI
+
+## Technologies Used
+
+- **Angular 21**: Modern web framework
+- **Tailwind CSS v4**: Utility-first CSS framework for responsive design
+- **Angular Material**: Material Design components
+- **TypeScript**: Strongly typed programming language
+
+## Development Server
 
 To start a local development server, run:
 
 ```bash
+npm start
+# or
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
+The application will be available at `http://localhost:4200/` (or another port if 4200 is busy).
 
 ## Building
 
-To build the project run:
+To build the project for production:
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The build artifacts will be stored in the `dist/` directory.
 
-## Running unit tests
+## Styling
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+This project uses Tailwind CSS v4 for styling. The configuration is set up in `tailwind.config.js` and styles are imported in `src/styles.css`.
+
+## Responsive Design
+
+The application is fully responsive and optimized for:
+- Mobile devices (320px and up)
+- Tablets (768px and up)
+- Desktops (1024px and up)
+- Large screens (1280px and up)
+
+## Testing
+
+### Unit Tests
+
+To execute unit tests with the [Karma](https://karma-runner.github.io) test runner:
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+### End-to-End Tests
 
-For end-to-end (e2e) testing, run:
+For end-to-end (e2e) testing:
 
 ```bash
 ng e2e

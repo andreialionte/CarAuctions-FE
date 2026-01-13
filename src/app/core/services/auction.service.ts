@@ -39,6 +39,18 @@ export class AuctionService {
     );
   }
 
+  /**
+   * Update an existing auction
+   */
+  updateAuction(id: string, dto: AuctionCreateDto): Observable<Auction> {
+    return this.http.put<Auction>(`${this.apiUrl}/${id}`, dto).pipe(
+      map(auction => ({
+        ...auction,
+        car: auction.car ? { ...auction.car, auction: undefined } : auction.car
+      }))
+    );
+  }
+
   placeBid(auctionId: string, dto: BidCreateDto): Observable<Bid> {
     return this.http.post<Bid>(`${this.apiUrl}/${auctionId}/bids`, dto);
   }
@@ -57,5 +69,12 @@ export class AuctionService {
         car: auction.car ? { ...auction.car, auction: undefined } : auction.car
       })))
     );
+  }
+
+  /**
+   * Delete an auction by id
+   */
+  deleteAuction(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

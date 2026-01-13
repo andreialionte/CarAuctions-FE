@@ -12,6 +12,7 @@ import { MyBidsComponent } from './pages/bids/my-bids.component';
 import { BidDetailsComponent } from './pages/bids/bid-details.component';
 import { SellerAuctionsComponent } from './pages/auctions/seller-auctions.component';
 import { MyAuctionsComponent } from './pages/auctions/my-auctions.component';
+import { MyCarsComponent } from './pages/cars/my-cars.component';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: 'auctions/:id', component: AuctionDetailsComponent },
   { path: 'sellers/:id/auctions', component: SellerAuctionsComponent },
   { path: 'my-auctions', component: MyAuctionsComponent, canActivate: [authGuard] },
+  { path: 'my-cars', component: MyCarsComponent, canActivate: [authGuard] },
   { path: 'bids', component: MyBidsComponent, canActivate: [authGuard] },
   { path: 'bids/:id', component: BidDetailsComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: '' }

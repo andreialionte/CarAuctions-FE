@@ -31,6 +31,20 @@ export class CarService {
   }
 
   /**
+   * Update an existing car (multipart form: car + optional images)
+   */
+  updateCar(id: string, carData: CreateCarDto, images?: File[]): Observable<Car> {
+    const formData = new FormData();
+    formData.append('car', new Blob([JSON.stringify(carData)], { type: 'application/json' }));
+    if (images && images.length > 0) {
+      images.forEach(img => formData.append('images', img, img.name));
+    }
+    return this.http.put<Car>(`${this.API_URL}/${id}`, formData).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  /**
    * Get all cars
    */
   getAllCars(): Observable<Car[]> {

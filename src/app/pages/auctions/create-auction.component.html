@@ -1,16 +1,16 @@
-<div class="min-h-screen w-full bg-gray-50 py-8 px-4">
+<div class="min-h-screen w-full bg-gray-50 py-6 sm:py-8 px-4">
   <div class="max-w-2xl mx-auto">
-    <div class="mb-6">
-      <button (click)="goBack()" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors">
-        <mat-icon>arrow_back</mat-icon>
+    <div class="mb-4 sm:mb-6">
+      <button (click)="goBack()" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors text-sm sm:text-base">
+        <mat-icon class="text-base sm:text-lg">arrow_back</mat-icon>
         <span>Back to Auctions</span>
       </button>
     </div>
 
-    <mat-card class="p-8">
-      <mat-card-header class="mb-6">
-        <mat-card-title class="text-2xl font-bold text-gray-900">Create New Auction</mat-card-title>
-        <mat-card-subtitle class="text-gray-600">List your car for auction</mat-card-subtitle>
+    <mat-card class="p-6 sm:p-8">
+      <mat-card-header class="mb-4 sm:mb-6">
+        <mat-card-title class="text-xl sm:text-2xl font-bold text-gray-900">Create New Auction</mat-card-title>
+        <mat-card-subtitle class="text-sm sm:text-base text-gray-600">List your car for auction</mat-card-subtitle>
       </mat-card-header>
       <div *ngIf="currentUser()" class="px-8 -mt-4 mb-4 text-sm text-gray-600">
         Logged in as: <strong>{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</strong> (@{{ currentUser()?.username }}) — id: <code class="text-xs">{{ currentUser()?.userId || currentUser()?.sub }}</code>

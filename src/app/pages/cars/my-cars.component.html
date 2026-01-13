@@ -1,0 +1,32 @@
+<div class="min-h-screen w-full bg-gray-50 py-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="mb-4">
+      <h2 class="text-2xl font-bold">My Cars</h2>
+      <p class="text-sm text-gray-600">Manage your cars — edit or delete them here.</p>
+    </div>
+
+    <div *ngIf="isLoading()" class="flex justify-center py-8">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="error()" class="text-red-600">{{ error() }}</div>
+
+    <div *ngIf="!isLoading() && cars().length === 0" class="text-gray-600 py-8">You have no cars registered.</div>
+
+    <div *ngIf="cars().length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div *ngFor="let car of cars(); trackBy: trackById" class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center gap-4">
+          <img *ngIf="car.images && car.images.length > 0" [src]="car.images[0].url" class="w-20 h-14 object-cover rounded border">
+          <div class="flex-1">
+            <div class="font-semibold">{{ car.make }} {{ car.model }} ({{ car.year }})</div>
+            <div class="text-sm text-gray-600">{{ car.description || 'No description' }}</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button (click)="editCar(car)" class="px-3 py-1 bg-amber-500 text-white rounded">Edit</button>
+            <button (click)="deleteCar(car)" class="px-3 py-1 bg-red-100 text-red-700 rounded">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

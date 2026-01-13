@@ -1,8 +1,8 @@
-<div class="min-h-screen w-full bg-gray-50 py-8 px-4">
+<div class="min-h-screen w-full bg-gray-50 py-6 sm:py-8 px-4">
   <div class="max-w-6xl mx-auto">
     <!-- Back Button -->
-    <button (click)="goBack()" class="mb-6 flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors">
-      <mat-icon>arrow_back</mat-icon>
+    <button (click)="goBack()" class="mb-4 sm:mb-6 flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors text-sm sm:text-base">
+      <mat-icon class="text-base sm:text-lg">arrow_back</mat-icon>
       <span>Back to Auctions</span>
     </button>
 
@@ -21,7 +21,7 @@
     </div>
 
     <!-- Auction Details -->
-    <div *ngIf="!isLoading() && !error() && auction()" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div *ngIf="!isLoading() && !error() && auction()" class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
       <!-- Car Images -->
       <div class="space-y-4">
         <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
